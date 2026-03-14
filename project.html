@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام حجز المشروبات</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Cairo', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            color: #fff;
+            overflow-x: hidden;
+        }
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        /* Floating Bubbles */
+        .bubbles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .bubble {
+            position: absolute;
+            bottom: -80px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            animation: rise linear infinite;
+        }
+        @keyframes rise {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0.4; }
+            100% { transform: translateY(-110vh) rotate(720deg); opacity: 0; }
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 40px 20px 30px;
+            animation: fadeDown 0.8s ease;
+        }
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .header .icon {
+            font-size: 60px;
+            margin-bottom: 10px;
+            display: inline-block;
+            animation: bounce 2s ease infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, #f9d423, #ff4e50, #f9d423);
+            background-size: 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 3s linear infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+        .header p {
+            color: rgba(255,255,255,0.6);
+            font-size: 1rem;
+            margin-top: 5px;
+        }
+        /* Stats Bar */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+            animation: fadeUp 0.8s ease 0.2s both;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 20px 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.12);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .stat-card .stat-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+        .stat-card .stat-number {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #f9d423;
+        }
+        .stat-card .stat-label {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.5);
+            margin-top: 3px;
+        }
+        /* Progress Bar */
+        .progress-section {
+            margin-bottom: 30px;
+            animation: fadeUp 0.8s ease 0.3s both;
+        }
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.6);
+        }
+        .progress-bar-bg {
+            width: 100%;
+            height: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f9d423, #ff4e50);
+            border-radius: 10px;
+            transition: width 0.6s ease;
+            width: 0%;
+        }
+        /* Form Card */
+        .form-card {
+            background: rgba(255,255,255,0.07);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 24px;
+            padding: 35px 30px;
+            margin-bottom: 30px;
+            animation: fadeUp 0.8s ease 0.4s both;
+            position: relative;
+            overflow: hidden;
+        }
+        .form-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #f9d423, #ff4e50, #f9d423);
+        }
+        .form-card h2 {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: rgba(255,255,255,0.8);
+        }
+        .form-group label .emoji {
+            margin-left: 5px;
+        }
+        .input-wrapper {
+            position: relative;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 14px 20px;
+            border: 2px solid rgba(255,255,255,0.15);
+            border-radius: 14px;
+            background: rgba(255,255,255,0.06);
+            color: #fff;
+            font-size: 1rem;
+            font-family: 'Cairo', sans-serif;
+            transition: all 0.3s ease;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        .form-group select {
+            cursor: pointer;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: left 15px center;
+            background-size: 18px;
+            padding-left: 45px;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #f9d423;
+            background: rgba(255,255,255,0.1);
+            box-shadow: 0 0 0 4px rgba(249, 212, 35, 0.15);
+        }
+        .form-group input::placeholder {
+            color: rgba(255,255,255,0.3);
+        }
+        .form-group select option {
+            background: #302b63;
+            color: #fff;
+            padding: 10px;
+        }
+        .btn-submit {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #f9d423, #ff4e50);
+            color: #fff;
+            font-size: 1.15rem;
+            font-weight: 700;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 1px;
+        }
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(249, 212, 35, 0.35);
+        }
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+        .btn-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .btn-submit .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.4);
+            transform: scale(0);
+            animation: rippleEffect 0.6s ease-out;
+        }
+        @keyframes rippleEffect {
+            to { transform: scale(4); opacity: 0; }
+        }
+        /* Error Message */
+        .error-msg {
+            color: #ff6b6b;
+            font-size: 0.85rem;
+            margin-top: 6px;
+            display: none;
+            align-items: center;
+            gap: 5px;
+            animation: shake 0.4s ease;
+        }
+        .error-msg.show {
+            display: flex;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        /* Results Section */
+        .results-section {
+            animation: fadeUp 0.8s ease 0.5s both;
+        }
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .results-header h2 {
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-clear {
+            padding: 10px 20px;
+            border: 2px solid rgba(255, 107, 107, 0.5);
+            border-radius: 12px;
+            background: rgba(255, 107, 107, 0.1);
+            color: #ff6b6b;
+            font-size: 0.85rem;
+            font-weight: 600;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-clear:hover {
+            background: rgba(255, 107, 107, 0.2);
+            border-color: #ff6b6b;
+            transform: translateY(-2px);
+        }
+        /* Person Card */
+        .person-card {
+            background: rgba(255,255,255,0.07);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 18px;
+            padding: 20px 25px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+            animation: slideIn 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .person-card::before {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(180deg, #f9d423, #ff4e50);
+            border-radius: 0 4px 4px 0;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .person-card:hover {
+            background: rgba(255,255,255,0.1);
+            transform: translateX(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        .person-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex: 1;
+        }
+        .person-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #f9d423, #ff4e50);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        .person-details {
+            flex: 1;
+        }
+        .person-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+        }
+        .person-drink {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.6);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .person-time {
+            text-align: center;
+            flex-shrink: 0;
+            margin: 0 15px;
+        }
+        .person-time .time-label {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.4);
+            margin-bottom: 4px;
+        }
+        .person-time .time-value {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #f9d423;
+            background: rgba(249, 212, 35, 0.1);
+            padding: 5px 12px;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+        .btn-delete {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 107, 107, 0.15);
+            color: #ff6b6b;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .btn-delete:hover {
+            background: rgba(255, 107, 107, 0.3);
+            transform: scale(1.1);
+        }
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: rgba(255,255,255,0.3);
+        }
+        .empty-state .empty-icon {
+            font-size: 64px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        .empty-state p {
+            font-size: 1.1rem;
+        }
+        /* Toast Notification */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+        }
+        .toast {
+            padding: 14px 28px;
+            border-radius: 14px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            animation: toastIn 0.4s ease, toastOut 0.4s ease 2.5s forwards;
+            pointer-events: auto;
+            backdrop-filter: blur(20px);
+            text-align: center;
+            min-width: 280px;
+        }
+        .toast.success {
+            background: rgba(46, 213, 115, 0.2);
+            border: 1px solid rgba(46, 213, 115, 0.4);
+            color: #2ed573;
+        }
+        .toast.error {
+            background: rgba(255, 107, 107, 0.2);
+            border: 1px solid rgba(255, 107, 107, 0.4);
+            color: #ff6b6b;
+        }
+        .toast.warning {
+            background: rgba(255, 165, 2, 0.2);
+            border: 1px solid rgba(255, 165, 2, 0.4);
+            color: #ffa502;
+        }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes toastOut {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-20px); }
+        }
+        /* Full message */
+        .full-message {
+            text-align: center;
+            padding: 30px;
+            background: rgba(255, 107, 107, 0.1);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            border-radius: 18px;
+            margin-bottom: 25px;
+            display: none;
+        }
+        .full-message.show {
+            display: block;
+            animation: fadeUp 0.5s ease;
+        }
+        .full-message .full-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+        .full-message p {
+            color: #ff6b6b;
+            font-weight: 600;
+        }
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: rgba(255,255,255,0.2);
+            font-size: 0.8rem;
+        }
+        /* Responsive */
+        @media (max-width: 640px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            .stats-bar {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px;
+            }
+            .stat-card {
+                padding: 15px 10px;
+            }
+            .stat-card .stat-number {
+                font-size: 1.4rem;
+            }
+            .stat-card .stat-label {
+                font-size: 0.7rem;
+            }
+            .form-card {
+                padding: 25px 20px;
+            }
+            .person-card {
+                flex-wrap: wrap;
+                gap: 10px;
+                padding: 15px;
+            }
+            .person-info {
+                width: 100%;
+            }
+            .person-time {
+                margin: 0;
+            }
+            .person-card .right-section {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.05);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.15);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255,255,255,0.25);
+        }
+        /* Time info banner */
+        .time-banner {
+            background: rgba(249, 212, 35, 0.08);
+            border: 1px solid rgba(249, 212, 35, 0.2);
+            border-radius: 14px;
+            padding: 12px 20px;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.7);
+            animation: fadeUp 0.8s ease 0.35s both;
+        }
+        .time-banner span {
+            color: #f9d423;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Bubbles Background -->
+    <div class="bubbles" id="bubbles"></div>
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="icon">🍺</div>
+            <h1>Mina's Wedding</h1>
+            <p>24/4/2026</p>
+            <p>Choose your drink</p>
+        </div>
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-number" id="totalRegistered">0</div>
+                <div class="stat-label">مسجّل</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💺</div>
+                <div class="stat-number" id="availableSlots">120</div>
+                <div class="stat-label">مكان متاح</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🕐</div>
+                <div class="stat-number" id="nextTime" style="font-size:1.1rem;">8:00 م</div>
+                <div class="stat-label">الموعد القادم</div>
+            </div>
+        </div>
+        <!-- Time Info Banner -->
+        <div class="time-banner">
+            ⏰ المواعيد من <span>8:00 مساءً</span> حتى <span>12:00 صباحاً</span> — لكل شخص <span>دقيقتين</span>
+        </div>
+        <!-- Progress Bar -->
+        <div class="progress-section">
+            <div class="progress-header">
+                <span>نسبة الحجز</span>
+                <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progressBar"></div>
+            </div>
+        </div>
+        <!-- Full Message -->
+        <div class="full-message" id="fullMessage">
+            <div class="full-icon">🚫</div>
+            <p>عذراً، تم اكتمال جميع المواعيد المتاحة!</p>
+        </div>
+        <!-- Form -->
+        <div class="form-card" id="formCard">
+            <h2>📝 New registration</h2>
+            <div class="form-group">
+                <label><span class="emoji">👤</span> Name</label>
+                <input type="text" id="nameInput" placeholder="Enter your name" autocomplete="off">
+                <div class="error-msg" id="nameError">⚠️ <span id="nameErrorText">This name is already registered</span></div>
+            </div>
+            <div class="form-group">
+                <label><span class="emoji">🥤</span>  Choose your drink</label>
+                <select id="drinkSelect">
+                    <option value="" disabled selected>-- Choose your drink --</option>
+                    
+                        
+                        <option value="DESPERADOS">DESPERADOS</option>
+                        <option value="ID">ID</option>
+                        <option value="Red Label">Red Label </option>
+                        <option value="Black Label">Black Label </option>
+                        <option value="Ballantines">Ballantines </option>
+                        <option value="CHIVAS REGAL">CHIVAS REGAL</option>
+                        <option value="Auld Stage">Auld Stage </option>
+                        <option value="SAKARA">SAKARA</option>
+                        <option value="Heineken">Heineken </option>
+                        <option value="STELLA">STELLA </option>
+                        <option value="JACK DANIELS">JACK DANIELS </option>
+                    
+                </select>
+                <div class="error-msg" id="drinkError">⚠️ <span>اختار مشروب من القائمة!</span></div>
+            </div>
+            <button class="btn-submit" id="submitBtn" onclick="handleSubmit(event)">
+                ✨ login
+            </button>
+        </div>
+        <!-- Results -->
+        <div class="results-section">
+            <div class="results-header">
+                <h2>📋 List of registered user </h2>
+                <button class="btn-clear" id="clearBtn" onclick="clearAll()" style="display:none;">
+                    🗑️ مسح الكل
+                </button>
+            </div>
+            <div id="resultsList">
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-icon">📭</div>
+                    <p>لا يوجد مسجّلين حتى الآن</p>
+                </div>
+            </div>
+        </div>
+        <div class="footer">
+            
+        </div>
+    </div>
+    <script>
+        // ============ CONFIG ============
+        const START_HOUR = 20; // 8 PM (24-hour)
+        const END_HOUR = 24;   // 12 AM
+        const SLOT_MINUTES = 2;
+        const TOTAL_MINUTES = (END_HOUR - START_HOUR) * 60; // 240 minutes
+        const MAX_SLOTS = TOTAL_MINUTES / SLOT_MINUTES; // 120 slots
+        // ============ STATE ============
+        let people = JSON.parse(localStorage.getItem('drinkBookings') || '[]');
+        // ============ ELEMENTS ============
+        const nameInput = document.getElementById('nameInput');
+        const drinkSelect = document.getElementById('drinkSelect');
+        const nameError = document.getElementById('nameError');
+        const nameErrorText = document.getElementById('nameErrorText');
+        const drinkError = document.getElementById('drinkError');
+        const resultsList = document.getElementById('resultsList');
+        const emptyState = document.getElementById('emptyState');
+        const clearBtn = document.getElementById('clearBtn');
+        const fullMessage = document.getElementById('fullMessage');
+        const formCard = document.getElementById('formCard');
+        // ============ INIT ============
+        createBubbles();
+        renderAll();
+        // ============ FUNCTIONS ============
+        function createBubbles() {
+            const container = document.getElementById('bubbles');
+            for (let i = 0; i < 15; i++) {
+                const bubble = document.createElement('div');
+                bubble.classList.add('bubble');
+                const size = Math.random() * 60 + 20;
+                bubble.style.width = size + 'px';
+                bubble.style.height = size + 'px';
+                bubble.style.left = Math.random() * 100 + '%';
+                bubble.style.animationDuration = (Math.random() * 10 + 8) + 's';
+                bubble.style.animationDelay = (Math.random() * 5) + 's';
+                container.appendChild(bubble);
+            }
+        }
+        function getTimeSlot(index) {
+            const totalMinutesFromStart = index * SLOT_MINUTES;
+            const startMinutes = START_HOUR * 60 + totalMinutesFromStart;
+            const endMinutes = startMinutes + SLOT_MINUTES;
+            return {
+                start: formatTime(startMinutes),
+                end: formatTime(endMinutes)
+            };
+        }
+        function formatTime(totalMinutes) {
+            let hours = Math.floor(totalMinutes / 60);
+            let minutes = totalMinutes % 60;
+            // Convert 24h to 12h
+            let period = 'م'; // مساءً
+            if (hours >= 24) hours -= 24;
+            if (hours === 0) {
+                hours = 12;
+                period = 'ص'; // صباحاً (12 AM)
+            } else if (hours === 12) {
+                period = 'م';
+            } else if (hours > 12) {
+                hours -= 12;
+                period = 'م';
+            } else {
+                period = 'ص';
+            }
+            const mins = minutes.toString().padStart(2, '0');
+            return `${hours}:${mins} ${period}`;
+        }
+        function isNameTaken(name) {
+            return people.some(p => p.name.trim().toLowerCase() === name.trim().toLowerCase());
+        }
+        function handleSubmit(e) {
+            // Ripple effect
+            const btn = document.getElementById('submitBtn');
+            const rect = btn.getBoundingClientRect();
+            const ripple = document.createElement('span');
+            ripple.classList.add('ripple');
+            ripple.style.left = (e.clientX - rect.left) + 'px';
+            ripple.style.top = (e.clientY - rect.top) + 'px';
+            ripple.style.width = ripple.style.height = '10px';
+            btn.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
+            // Validation
+            const name = nameInput.value.trim();
+            const drink = drinkSelect.value;
+            let hasError = false;
+            // Reset errors
+            nameError.classList.remove('show');
+            drinkError.classList.remove('show');
+            if (!name) {
+                nameErrorText.textContent = 'اكتب اسمك الأول!';
+                nameError.classList.add('show');
+                nameInput.focus();
+                hasError = true;
+            } else if (isNameTaken(name)) {
+                nameErrorText.textContent = 'هذا الاسم مسجّل بالفعل! جرّب اسم تاني.';
+                nameError.classList.add('show');
+                nameInput.focus();
+                showToast('الاسم ده مسجّل قبل كده! ⚠️', 'error');
+                hasError = true;
+            }
+            if (!drink) {
+                drinkError.classList.add('show');
+                if (!hasError) drinkSelect.focus();
+                hasError = true;
+            }
+            if (hasError) return;
+            // Check if slots available
+            if (people.length >= MAX_SLOTS) {
+                showToast('عذراً، المواعيد اكتملت! 🚫', 'error');
+                return;
+            }
+            // Add person
+            const person = {
+                id: Date.now(),
+                name: name,
+                drink: drink,
+                index: people.length
+            };
+            people.push(person);
+            savePeople();
+            renderAll();
+            // Clear form
+            nameInput.value = '';
+            drinkSelect.selectedIndex = 0;
+            showToast(`تم تسجيل "${name}" بنجاح! ✅`, 'success');
+            nameInput.focus();
+        }
+        function deletePerson(id) {
+            const person = people.find(p => p.id === id);
+            if (!person) return;
+            people = people.filter(p => p.id !== id);
+            // Re-index
+            people.forEach((p, i) => p.index = i);
+            savePeople();
+            renderAll();
+            showToast(`تم حذف "${person.name}" 🗑️`, 'warning');
+        }
+        function clearAll() {
+            if (!confirm('هل أنت متأكد إنك عايز تمسح كل المسجّلين؟')) return;
+            people = [];
+            savePeople();
+            renderAll();
+            showToast('تم مسح الكل! 🗑️', 'warning');
+        }
+        function savePeople() {
+            localStorage.setItem('drinkBookings', JSON.stringify(people));
+        }
+        function renderAll() {
+            renderList();
+            updateStats();
+        }
+        function renderList() {
+            // Clear
+            const cards = resultsList.querySelectorAll('.person-card');
+            cards.forEach(c => c.remove());
+            if (people.length === 0) {
+                emptyState.style.display = 'block';
+                clearBtn.style.display = 'none';
+            } else {
+                emptyState.style.display = 'none';
+                clearBtn.style.display = 'inline-block';
+                people.forEach((person, i) => {
+                    const slot = getTimeSlot(i);
+                    const card = document.createElement('div');
+                    card.classList.add('person-card');
+                    card.style.animationDelay = (i * 0.05) + 's';
+                    card.innerHTML = `
+                        <div class="person-info">
+                            <div class="person-number">${i + 1}</div>
+                            <div class="person-details">
+                                <div class="person-name">${escapeHtml(person.name)}</div>
+                                <div class="person-drink"> ${escapeHtml(person.drink)}</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <div class="person-time">
+                                <div class="time-label">الموعد</div>
+                                <div class="time-value">${slot.start} - ${slot.end}</div>
+                            </div>
+                            <button class="btn-delete" onclick="deletePerson(${person.id})" title="حذف">✕</button>
+                        </div>
+                    `;
+                    resultsList.appendChild(card);
+                });
+            }
+            // Check if full
+            if (people.length >= MAX_SLOTS) {
+                fullMessage.classList.add('show');
+                formCard.style.opacity = '0.4';
+                formCard.style.pointerEvents = 'none';
+            } else {
+                fullMessage.classList.remove('show');
+                formCard.style.opacity = '1';
+                formCard.style.pointerEvents = 'auto';
+            }
+        }
+        function updateStats() {
+            const registered = people.length;
+            const available = MAX_SLOTS - registered;
+            const percent = Math.round((registered / MAX_SLOTS) * 100);
+            document.getElementById('totalRegistered').textContent = registered;
+            document.getElementById('availableSlots').textContent = available;
+            document.getElementById('progressPercent').textContent = percent + '%';
+            document.getElementById('progressBar').style.width = percent + '%';
+            // Next time
+            if (registered < MAX_SLOTS) {
+                const nextSlot = getTimeSlot(registered);
+                document.getElementById('nextTime').textContent = nextSlot.start;
+            } else {
+                document.getElementById('nextTime').textContent = 'اكتمل';
+            }
+        }
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.classList.add('toast', type);
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        // Enter key to submit
+        nameInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') handleSubmit(e);
+        });
+        // Clear error on input
+        nameInput.addEventListener('input', function() {
+            nameError.classList.remove('show');
+        });
+        drinkSelect.addEventListener('change', function() {
+            drinkError.classList.remove('show');
+        });
+    </script>
+</body>
+</html>
